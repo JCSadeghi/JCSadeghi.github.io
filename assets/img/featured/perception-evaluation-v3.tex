@@ -17,17 +17,18 @@
 \begin{document}
 \begin{tikzpicture}[
   x=1cm,y=1cm,
-  font=\sffamily\fontsize{8.5}{11}\selectfont,
+  font=\sffamily\fontsize{9.5}{11.5}\selectfont,
   text=ink,
   box/.style={draw=rule,fill=panel,line width=.55pt,rounded corners=3pt,
-    minimum height=.88cm,align=center,inner sep=5pt},
+    minimum height=.88cm,align=center,inner sep=4pt},
   flow/.style={-{Stealth[length=4pt,width=4pt]},line width=.7pt,draw=muted},
   feedback/.style={-{Stealth[length=3.6pt,width=3.6pt]},line width=.55pt,draw=rule},
-  label/.style={font=\sffamily\fontsize{6.8}{8}\selectfont,text=muted},
-  tag/.style={font=\sffamily\bfseries\fontsize{7}{8}\selectfont}
+  label/.style={font=\sffamily\fontsize{8}{9.5}\selectfont,text=muted},
+  tag/.style={font=\sffamily\bfseries\fontsize{8}{9.5}\selectfont}
 ]
-\path[use as bounding box] (0,0) rectangle (16,9);
-\fill[bg] (0,0) rectangle (16,9);
+% Tight 16:9 framing increases legibility inside the homepage card.
+\path[use as bounding box] (.30,.30) rectangle (15,8.56875);
+\fill[bg] (.30,.30) rectangle (15,8.56875);
 
 \begin{scope}[yshift=.35cm]
 
@@ -66,11 +67,11 @@
 \draw[flow,rounded corners=4pt] (4.55,4.35) |- (render.west);
 \draw[flow,rounded corners=4pt] (4.55,4.35) |- (low.west);
 \draw[flow] (render.east) -- (perception.west);
-\node[label] at (7.82,5.72) {Image};
+\node[label] at (7.92,5.72) {Image};
 \draw[flow] (perception.east) -- (planner1.west);
-\node[label] at (11.23,5.72) {Detections};
+\node[label] at (11.45,5.72) {Detections};
 \draw[flow,draw=violet] (low.east) -- (surrogate.west);
-\node[label,text=violet!85!ink,align=center,font=\sffamily\fontsize{6}{8}\selectfont]
+\node[label,text=violet!85!ink,align=center,font=\sffamily\fontsize{7}{8.5}\selectfont]
   at (7.82,3.62) {Salient\\variables};
 \draw[flow,draw=violet] (surrogate.east) -- (planner2.west);
 

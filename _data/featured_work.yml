@@ -29,8 +29,8 @@
 - title: A Step Towards Efficient Evaluation of Complex Perception Tasks in Simulation
   type: Perception error models
   year: 2021
-  image: /assets/img/featured/perception-evaluation.webp
-  image_alt: Diagram showing surrogate-based evaluation of a simulated perception pipeline
+  image: /assets/img/featured/perception-evaluation-v3.svg
+  image_alt: Full and surrogate perception pipelines with highlighted simulator components and system under test, showing planned ego trajectory feedback
   url: https://arxiv.org/abs/2110.02739
   summary: A surrogate-based method that makes large-scale testing of complex perception pipelines practical without repeatedly running their most expensive components.
   links:

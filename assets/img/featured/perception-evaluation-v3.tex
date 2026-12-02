@@ -1,0 +1,86 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+\definecolor{bg}{HTML}{1C1C1F}
+\definecolor{panel}{HTML}{26262D}
+\definecolor{ink}{HTML}{F2F0F8}
+\definecolor{muted}{HTML}{AAA7B8}
+\definecolor{rule}{HTML}{585663}
+\definecolor{violet}{HTML}{B2A1FF}
+\definecolor{violetbg}{HTML}{302B44}
+\definecolor{coral}{HTML}{F1A08D}
+\definecolor{coralbg}{HTML}{352B2D}
+\definecolor{mint}{HTML}{92C7AE}
+\definecolor{simbg}{HTML}{24322E}
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\sffamily\fontsize{8.5}{11}\selectfont,
+  text=ink,
+  box/.style={draw=rule,fill=panel,line width=.55pt,rounded corners=3pt,
+    minimum height=.88cm,align=center,inner sep=5pt},
+  flow/.style={-{Stealth[length=4pt,width=4pt]},line width=.7pt,draw=muted},
+  feedback/.style={-{Stealth[length=3.6pt,width=3.6pt]},line width=.55pt,draw=rule},
+  label/.style={font=\sffamily\fontsize{6.8}{8}\selectfont,text=muted},
+  tag/.style={font=\sffamily\bfseries\fontsize{7}{8}\selectfont}
+]
+\path[use as bounding box] (0,0) rectangle (16,9);
+\fill[bg] (0,0) rectangle (16,9);
+
+\begin{scope}[yshift=.35cm]
+
+% Architectural ownership and computational cost are separate encodings.
+% The simulator contains both renderers; only the upper perception/planner
+% pair is the original system under test, as in the paper's diagram.
+\draw[fill=simbg,draw=mint!40!bg,rounded corners=7pt,line width=.6pt]
+  (.55,2.26) rectangle (7.43,6.36);
+\node[tag,text=mint,anchor=west] at (.86,6.02) {SIMULATOR COMPONENTS};
+\draw[fill=coralbg,draw=coral!40!bg,rounded corners=7pt,line width=.6pt]
+  (8.06,4.54) rectangle (14.29,6.36);
+\node[tag,text=coral,anchor=east] at (13.97,6.02) {SYSTEM UNDER TEST};
+
+% A dashed outline crosses the two groups to identify the expensive stages.
+\draw[draw=violet,dash pattern=on 4pt off 3pt,rounded corners=5pt,line width=.75pt]
+  (4.92,4.64) rectangle (10.65,5.94);
+\node[tag,text=violet] at (7.79,6.77) {COMPUTE-INTENSIVE};
+\draw[draw=violet!65!bg,line width=.55pt] (7.79,6.53) -- (7.79,5.94);
+
+% Simulator state and update are shared by the two alternative pipelines.
+\node[box,cylinder,shape border rotate=90,aspect=.30,
+  minimum width=1.35cm,minimum height=1.12cm] (world) at (1.48,4.35) {World\\state};
+\node[box,minimum width=1.42cm] (update) at (3.40,4.35) {State\\update};
+\draw[flow] (world.east) -- (update.west);
+\draw[draw=muted,line width=.7pt] (update.east) -- (4.55,4.35);
+\fill[muted] (4.55,4.35) circle (1.4pt);
+
+% Aligned modules emphasise the one-for-one replacement.
+\node[box,draw=mint!65!bg,minimum width=2.03cm] (render) at (6.23,5.31) {Sensor\\rendering};
+\node[box,draw=coral!65!bg,minimum width=1.95cm] (perception) at (9.37,5.31) {Perception};
+\node[box,minimum width=1.85cm] (planner1) at (13.10,5.31) {Planner};
+\node[box,draw=mint!65!bg,minimum width=2.03cm] (low) at (6.23,3.11) {Low-fidelity\\rendering};
+\node[box,draw=violet,minimum width=1.95cm] (surrogate) at (9.37,3.11) {Surrogate\\model};
+\node[box,minimum width=1.85cm] (planner2) at (13.10,3.11) {Planner};
+
+\draw[flow,rounded corners=4pt] (4.55,4.35) |- (render.west);
+\draw[flow,rounded corners=4pt] (4.55,4.35) |- (low.west);
+\draw[flow] (render.east) -- (perception.west);
+\node[label] at (7.82,5.72) {Image};
+\draw[flow] (perception.east) -- (planner1.west);
+\node[label] at (11.23,5.72) {Detections};
+\draw[flow,draw=violet] (low.east) -- (surrogate.west);
+\node[label,text=violet!85!ink,align=center,font=\sffamily\fontsize{6}{8}\selectfont]
+  at (7.82,3.62) {Salient\\variables};
+\draw[flow,draw=violet] (surrogate.east) -- (planner2.west);
+
+% Both planners feed the same state update. The loop is deliberately subdued.
+\draw[draw=rule,line width=.55pt,rounded corners=5pt]
+  (planner1.east) -- (14.72,5.31) -- (14.72,1.48) -- (3.40,1.48);
+\draw[draw=rule,line width=.55pt] (planner2.east) -- (14.72,3.11);
+\fill[rule] (14.72,3.11) circle (1.2pt);
+\draw[feedback,rounded corners=5pt] (3.40,1.48) -- (update.south);
+\node[label,fill=bg,inner xsep=8pt] at (9.45,1.48) {Planned ego trajectory};
+\end{scope}
+\end{tikzpicture}
+\end{document}
